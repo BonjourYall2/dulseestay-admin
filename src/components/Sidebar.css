@@ -1,0 +1,37 @@
+.sidebar {
+  width: 250px;
+  background: #111827;
+  min-height: 100vh;
+  padding: 20px;
+}
+
+.logo {
+  color: white;
+  margin-bottom: 40px;
+}
+
+.sidebar button {
+  width: 100%;
+  padding: 15px;
+  margin-bottom: 10px;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  color: white;
+  text-align: left;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.sidebar button:hover {
+  background: #1f2937;
+}
+
+.active {
+  background: #2563eb !important;
+}
+
+.logout {
+  background: #dc2626 !important;
+  margin-top: 50px;
+}

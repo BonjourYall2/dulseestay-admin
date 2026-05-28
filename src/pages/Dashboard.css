@@ -1,0 +1,144 @@
+.dashboard {
+  padding: 30px;
+  background: #f3f5f7;
+  min-height: 100vh;
+}
+
+/* TOPBAR */
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+}
+
+.topbar h1 {
+  font-size: 36px;
+  color: #1f2937;
+}
+
+.topbar input {
+  width: 300px;
+  padding: 14px;
+  border-radius: 12px;
+  border: none;
+  background: white;
+  font-size: 16px;
+}
+
+/* STATS */
+
+.stats-grid {
+  display: grid;
+  grid-template-columns:
+    repeat(4, 1fr);
+  gap: 20px;
+  margin-bottom: 30px;
+}
+
+.stat-card {
+  background: white;
+  padding: 25px;
+  border-radius: 20px;
+  box-shadow:
+    0 4px 15px
+    rgba(0,0,0,0.05);
+}
+
+.stat-card h4 {
+  color: gray;
+  margin-top: 20px;
+  font-size: 14px;
+}
+
+.stat-card h2 {
+  font-size: 38px;
+  margin-top: 10px;
+  color: #111827;
+}
+
+.icon {
+  font-size: 30px;
+}
+
+.blue {
+  color: #0f75bc;
+}
+
+.green {
+  color: #16a34a;
+}
+
+.purple {
+  color: #7c3aed;
+}
+
+.orange {
+  color: #ea580c;
+}
+
+/* MAIN */
+
+.main-grid {
+  display: grid;
+  grid-template-columns:
+    2fr 1fr;
+  gap: 20px;
+}
+
+.chart-card,
+.activity-card {
+  background: white;
+  border-radius: 20px;
+  padding: 30px;
+  box-shadow:
+    0 4px 15px
+    rgba(0,0,0,0.05);
+}
+
+.chart-card h2,
+.activity-card h2 {
+  margin-bottom: 10px;
+}
+
+.chart-card p {
+  color: gray;
+  margin-bottom: 30px;
+}
+
+/* FAKE CHART */
+
+.fake-chart {
+  height: 350px;
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.fake-chart div {
+  flex: 1;
+  background: #cbd5e1;
+  border-radius: 8px 8px 0 0;
+}
+
+.active-bar {
+  background: #0f75bc !important;
+}
+
+/* ACTIVITY */
+
+.activity {
+  padding: 18px 0;
+  border-bottom: 1px solid #eee;
+}
+
+.activity p {
+  font-weight: bold;
+  margin-bottom: 5px;
+}
+
+.activity span {
+  color: gray;
+  font-size: 14px;
+}

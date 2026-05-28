@@ -10,63 +10,175 @@ import Bookings from "./pages/Bookings";
 
 import Users from "./pages/Users";
 
-import Payments from "./pages/Payments";
+import "./App.css";
 
 function App() {
 
-  const [page, setPage] =
+  const [isLoggedIn,
+    setIsLoggedIn] =
+    useState(false);
+
+  const [activePage,
+    setActivePage] =
     useState("dashboard");
 
-  const renderPage = () => {
+  const [email,
+    setEmail] =
+    useState("");
 
-    switch (page) {
+  const [password,
+    setPassword] =
+    useState("");
 
-      case "rooms":
-        return <Rooms />;
+  // LOGIN
+  const handleLogin =
+    (e) => {
 
-      case "bookings":
-        return <Bookings />;
+      e.preventDefault();
 
-      case "users":
-        return <Users />;
+      if (
+        email === "admin@gmail.com" &&
+        password === "123456"
+      ) {
 
-      case "payments":
-        return <Payments />;
+        setIsLoggedIn(true);
 
-      default:
-        return <Dashboard />;
-    }
-  };
+      } else {
+
+        alert(
+          "Invalid admin account"
+        );
+      }
+    };
+
+  // LOGOUT
+  const handleLogout =
+    () => {
+
+      setIsLoggedIn(false);
+    };
+
+  // LOGIN PAGE
+  if (!isLoggedIn) {
+
+    return (
+
+      <div className="login-page">
+
+        {/* LEFT */}
+
+        <div className="left-side">
+
+          <h1>
+            Dulsee Stay
+          </h1>
+
+        </div>
+
+        {/* LINE */}
+
+        <div className="divider"></div>
+
+        {/* RIGHT */}
+
+        <div className="right-side">
+
+          <h2>
+            Welcome
+          </h2>
+
+          <p>
+            Please login to admin dashboard.
+          </p>
+
+          <form
+            onSubmit={
+              handleLogin
+            }
+          >
+
+            <input
+              type="email"
+              placeholder="Username"
+              value={email}
+              onChange={(e) =>
+                setEmail(
+                  e.target.value
+                )
+              }
+              required
+            />
+
+            <input
+              type="password"
+              placeholder="Password"
+              value={password}
+              onChange={(e) =>
+                setPassword(
+                  e.target.value
+                )
+              }
+              required
+            />
+
+            <button type="submit">
+              LOGIN
+            </button>
+
+          </form>
+
+          <span>
+            Forgotten Your Password?
+          </span>
+
+        </div>
+
+      </div>
+    );
+  }
 
   return (
 
-    <div style={styles.container}>
+    <div className="app-container">
 
-      <Sidebar setPage={setPage} />
+      <Sidebar
+        activePage={
+          activePage
+        }
+        setActivePage={
+          setActivePage
+        }
+        handleLogout={
+          handleLogout
+        }
+      />
 
-      <div style={styles.content}>
+      <div className="content">
 
-        {renderPage()}
+        {activePage ===
+          "dashboard" && (
+          <Dashboard />
+        )}
+
+        {activePage ===
+          "rooms" && (
+          <Rooms />
+        )}
+
+        {activePage ===
+          "bookings" && (
+          <Bookings />
+        )}
+
+        {activePage ===
+          "users" && (
+          <Users />
+        )}
 
       </div>
 
     </div>
   );
 }
-
-const styles = {
-
-  container: {
-    display: "flex",
-    background: "#F1F5F9",
-    minHeight: "100vh",
-  },
-
-  content: {
-    flex: 1,
-    padding: "30px",
-  },
-
-};
 
 export default App;

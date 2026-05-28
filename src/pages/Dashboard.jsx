@@ -1,101 +1,353 @@
-import { useEffect, useState } from "react";
+import {
+  useEffect,
+  useState,
+} from "react";
+
+import {
+  FaBed,
+  FaUsers,
+  FaMoneyBill,
+  FaClipboardList,
+} from "react-icons/fa";
 
 import {
   collection,
   getDocs,
 } from "firebase/firestore";
 
-import { db } from "../firebase/config";
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  Tooltip,
+  ResponsiveContainer,
+} from "recharts";
+
+import { db }
+  from "../firebase";
+
+import "./Dashboard.css";
 
 function Dashboard() {
 
-  const [roomsCount, setRoomsCount] =
+  const [rooms,
+    setRooms] =
     useState(0);
 
-  const [bookingsCount, setBookingsCount] =
+  const [bookings,
+    setBookings] =
     useState(0);
 
-  const [usersCount, setUsersCount] =
+  const [users,
+    setUsers] =
     useState(0);
 
-  const [paymentsCount, setPaymentsCount] =
+  const [revenue,
+    setRevenue] =
     useState(0);
+
+  const [chartData,
+    setChartData] =
+    useState([]);
 
   useEffect(() => {
 
-    getDashboardData();
+    fetchAnalytics();
 
   }, []);
 
-  const getDashboardData = async () => {
+  const fetchAnalytics =
+    async () => {
 
-    // ROOMS
-    const roomsSnapshot =
-      await getDocs(
-        collection(db, "rooms")
+      // ROOMS
+      const roomSnap =
+        await getDocs(
+          collection(
+            db,
+            "rooms"
+          )
+        );
+
+      setRooms(
+        roomSnap.size
       );
 
-    setRoomsCount(
-      roomsSnapshot.docs.length
-    );
+      // BOOKINGS
+      const bookingSnap =
+        await getDocs(
+          collection(
+            db,
+            "bookings"
+          )
+        );
 
-    // BOOKINGS
-    const bookingsSnapshot =
-      await getDocs(
-        collection(db, "bookings")
+      setBookings(
+        bookingSnap.size
       );
 
-    setBookingsCount(
-      bookingsSnapshot.docs.length
-    );
+      // USERS
+      const userSnap =
+        await getDocs(
+          collection(
+            db,
+            "users"
+          )
+        );
 
-    // USERS
-    const usersSnapshot =
-      await getDocs(
-        collection(db, "users")
+      setUsers(
+        userSnap.size
       );
 
-    setUsersCount(
-      usersSnapshot.docs.length
-    );
+      // REVENUE
+      let totalRevenue = 0;
 
-    // PAYMENTS
-    const paymentsSnapshot =
-      await getDocs(
-        collection(db, "payments")
+      // CHART DATA
+      const monthlyData = {};
+
+      bookingSnap.forEach(
+        (doc) => {
+
+          const data =
+            doc.data();
+
+          // REVENUE FIX
+          const bookingPrice =
+            parseFloat(
+              data.price
+            );
+
+          if (
+            !isNaN(
+              bookingPrice
+            )
+          ) {
+
+            totalRevenue +=
+              bookingPrice;
+          }
+
+          // MONTH ANALYTICS
+          const month =
+            data.month ||
+            "Unknown";
+
+          monthlyData[
+            month
+          ] =
+            (monthlyData[
+              month
+            ] || 0) + 1;
+        }
       );
 
-    setPaymentsCount(
-      paymentsSnapshot.docs.length
-    );
-  };
+      setRevenue(
+        totalRevenue
+      );
+
+      // FORMAT CHART
+      const formattedData =
+        Object.keys(
+          monthlyData
+        ).map(
+          (month) => ({
+
+            month,
+
+            bookings:
+              monthlyData[
+                month
+              ],
+          })
+        );
+
+      setChartData(
+        formattedData
+      );
+    };
 
   return (
 
-    <div style={{ padding: "30px" }}>
+    <div className="dashboard">
 
-      <h1>Admin Dashboard</h1>
+      {/* TOPBAR */}
 
-      <div style={styles.grid}>
+      <div className="topbar">
 
-        <div style={styles.card}>
-          <h2>{roomsCount}</h2>
-          <p>Total Rooms</p>
+        <h1>
+          Overview
+        </h1>
+
+        <input
+          type="text"
+          placeholder="Search analytics..."
+        />
+
+      </div>
+
+      {/* STATS */}
+
+      <div className="stats-grid">
+
+        <div className="stat-card">
+
+          <FaClipboardList className="icon blue" />
+
+          <h4>
+            TOTAL BOOKINGS
+          </h4>
+
+          <h2>
+            {bookings}
+          </h2>
+
         </div>
 
-        <div style={styles.card}>
-          <h2>{bookingsCount}</h2>
-          <p>Total Bookings</p>
+        <div className="stat-card">
+
+          <FaMoneyBill className="icon green" />
+
+          <h4>
+            TOTAL REVENUE
+          </h4>
+
+          <h2>
+            ₱{revenue.toLocaleString()}
+          </h2>
+
         </div>
 
-        <div style={styles.card}>
-          <h2>{usersCount}</h2>
-          <p>Total Users</p>
+        <div className="stat-card">
+
+          <FaBed className="icon purple" />
+
+          <h4>
+            TOTAL ROOMS
+          </h4>
+
+          <h2>
+            {rooms}
+          </h2>
+
         </div>
 
-        <div style={styles.card}>
-          <h2>{paymentsCount}</h2>
-          <p>Total Payments</p>
+        <div className="stat-card">
+
+          <FaUsers className="icon orange" />
+
+          <h4>
+            TOTAL USERS
+          </h4>
+
+          <h2>
+            {users}
+          </h2>
+
+        </div>
+
+      </div>
+
+      {/* MAIN */}
+
+      <div className="main-grid">
+
+        {/* CHART */}
+
+        <div className="chart-card">
+
+          <h2>
+            Booking Overview
+          </h2>
+
+          <p>
+            Monthly bookings analytics
+          </p>
+
+          <ResponsiveContainer
+            width="100%"
+            height={350}
+          >
+
+            <BarChart
+              data={chartData}
+            >
+
+              <XAxis
+                dataKey="month"
+              />
+
+              <YAxis />
+
+              <Tooltip />
+
+              <Bar
+                dataKey="bookings"
+                fill="#2563eb"
+                radius={[10,10,0,0]}
+              />
+
+            </BarChart>
+
+          </ResponsiveContainer>
+
+        </div>
+
+        {/* ACTIVITY */}
+
+        <div className="activity-card">
+
+          <h2>
+            Live Analytics
+          </h2>
+
+          <div className="activity">
+
+            <p>
+              Active Users
+            </p>
+
+            <span>
+              {users} users
+            </span>
+
+          </div>
+
+          <div className="activity">
+
+            <p>
+              Total Bookings
+            </p>
+
+            <span>
+              {bookings} bookings
+            </span>
+
+          </div>
+
+          <div className="activity">
+
+            <p>
+              Revenue
+            </p>
+
+            <span>
+              ₱{revenue.toLocaleString()}
+            </span>
+
+          </div>
+
+          <div className="activity">
+
+            <p>
+              Available Rooms
+            </p>
+
+            <span>
+              {rooms} rooms
+            </span>
+
+          </div>
+
         </div>
 
       </div>
@@ -103,24 +355,5 @@ function Dashboard() {
     </div>
   );
 }
-
-const styles = {
-
-  grid: {
-    display: "grid",
-    gridTemplateColumns:
-      "repeat(auto-fill, minmax(220px, 1fr))",
-    gap: "20px",
-  },
-
-  card: {
-    background: "white",
-    padding: "25px",
-    borderRadius: "15px",
-    boxShadow:
-      "0 2px 10px rgba(0,0,0,0.1)",
-  },
-
-};
 
 export default Dashboard;

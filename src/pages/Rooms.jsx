@@ -1,48 +1,63 @@
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 
 import {
   collection,
-  addDoc,
   getDocs,
+  addDoc,
   deleteDoc,
-  doc,
   updateDoc,
+  doc,
 } from "firebase/firestore";
+
+import {
+  FaPlus,
+  FaEdit,
+  FaTrash,
+  FaMapMarkerAlt,
+  FaSearch,
+  FaTimes,
+} from "react-icons/fa";
 
 import { db } from "../firebase/config";
 
+import "../styles/Rooms.css";
+
 function Rooms() {
-
-  const [roomName, setRoomName] =
-    useState("");
-
-  const [location, setLocation] =
-    useState("");
-
-  const [price, setPrice] =
-    useState("");
-
-  const [imageUrl, setImageUrl] =
-    useState("");
 
   const [rooms, setRooms] =
     useState([]);
 
-  const [editingId, setEditingId] =
-    useState(null);
-
-  // SEARCH
   const [search, setSearch] =
     useState("");
 
-  // FILTER
-  const [priceFilter, setPriceFilter] =
+  const [maxPrice, setMaxPrice] =
     useState("");
+
+  const [showAddModal,
+    setShowAddModal] =
+    useState(false);
+
+  const [showEditModal,
+    setShowEditModal] =
+    useState(false);
+
+  const [selectedRoom,
+    setSelectedRoom] =
+    useState(null);
+
+  const [newRoom, setNewRoom] =
+    useState({
+      name: "",
+      location: "",
+      price: "",
+      image: "",
+    });
 
   const roomsCollection =
     collection(db, "rooms");
 
   // GET ROOMS
+
   const getRooms = async () => {
 
     const data =
@@ -57,28 +72,43 @@ function Rooms() {
   };
 
   useEffect(() => {
+
     getRooms();
+
   }, []);
 
   // ADD ROOM
+
   const addRoom = async () => {
 
-    await addDoc(roomsCollection, {
-      name: roomName,
-      location,
-      price,
-      image: imageUrl,
+    await addDoc(
+      roomsCollection,
+      newRoom
+    );
+
+    setShowAddModal(false);
+
+    setNewRoom({
+      name: "",
+      location: "",
+      price: "",
+      image: "",
     });
-
-    alert("Room Added!");
-
-    clearInputs();
 
     getRooms();
   };
 
   // DELETE ROOM
-  const deleteRoom = async (id) => {
+
+  const deleteRoom =
+    async (id) => {
+
+    const confirmDelete =
+      window.confirm(
+        "Delete this room?"
+      );
+
+    if (!confirmDelete) return;
 
     const roomDoc =
       doc(db, "rooms", id);
@@ -88,211 +118,216 @@ function Rooms() {
     getRooms();
   };
 
-  // EDIT ROOM
-  const editRoom = (room) => {
+  // OPEN EDIT
 
-    setEditingId(room.id);
+  const openEditModal =
+    (room) => {
 
-    setRoomName(room.name);
+    setSelectedRoom(room);
 
-    setLocation(room.location);
-
-    setPrice(room.price);
-
-    setImageUrl(room.image);
+    setShowEditModal(true);
   };
 
   // UPDATE ROOM
-  const updateRoom = async () => {
+
+  const updateRoom =
+    async () => {
 
     const roomDoc =
-      doc(db, "rooms", editingId);
+      doc(
+        db,
+        "rooms",
+        selectedRoom.id
+      );
 
-    await updateDoc(roomDoc, {
+    await updateDoc(
+      roomDoc,
+      selectedRoom
+    );
 
-      name: roomName,
-
-      location,
-
-      price,
-
-      image: imageUrl,
-
-    });
-
-    alert("Room Updated!");
-
-    setEditingId(null);
-
-    clearInputs();
+    setShowEditModal(false);
 
     getRooms();
   };
 
-  // CLEAR INPUTS
-  const clearInputs = () => {
+  // FILTER
 
-    setRoomName("");
-
-    setLocation("");
-
-    setPrice("");
-
-    setImageUrl("");
-  };
-
-  // FILTERED ROOMS
-  const filteredRooms = rooms.filter(
-    (room) => {
+  const filteredRooms =
+    rooms.filter((room) => {
 
       const matchesSearch =
+
         room.name
-          .toLowerCase()
+          ?.toLowerCase()
           .includes(
             search.toLowerCase()
           );
 
       const matchesPrice =
-        priceFilter === "" ||
-        Number(room.price)
-          <= Number(priceFilter);
+
+        maxPrice === "" ||
+
+        Number(room.price) <=
+          Number(maxPrice);
 
       return (
         matchesSearch &&
         matchesPrice
       );
-    }
-  );
+    });
 
   return (
 
-    <div style={{ padding: "30px" }}>
+    <div className="rooms-page">
 
-      <h1>Room Management</h1>
+      {/* HEADER */}
 
-      {/* SEARCH + FILTER */}
+      <div className="rooms-header">
 
-      <div style={styles.searchContainer}>
+        <h1>
+          Room Management
+        </h1>
 
-        <input
-          type="text"
-          placeholder="Search Room"
-          value={search}
-          onChange={(e) =>
-            setSearch(e.target.value)
-          }
-        />
+        <p>
+          Manage hotel rooms and pricing
+        </p>
+
+      </div>
+
+      {/* CONTROLS */}
+
+      <div className="rooms-controls">
+
+        <div className="search-box">
+
+          <FaSearch />
+
+          <input
+            type="text"
+            placeholder="Search room..."
+            value={search}
+            onChange={(e) =>
+              setSearch(
+                e.target.value
+              )
+            }
+          />
+
+        </div>
 
         <input
           type="number"
           placeholder="Max Price"
-          value={priceFilter}
+          value={maxPrice}
           onChange={(e) =>
-            setPriceFilter(
+            setMaxPrice(
               e.target.value
             )
           }
+          className="price-filter"
         />
 
       </div>
 
-      {/* FORM */}
+      {/* GRID */}
 
-      <div style={styles.form}>
+      <div className="rooms-grid">
 
-        <input
-          type="text"
-          placeholder="Room Name"
-          value={roomName}
-          onChange={(e) =>
-            setRoomName(e.target.value)
+        {/* ADD ROOM */}
+
+        <div
+          className="add-room-card"
+          onClick={() =>
+            setShowAddModal(true)
           }
-        />
+        >
 
-        <input
-          type="text"
-          placeholder="Location"
-          value={location}
-          onChange={(e) =>
-            setLocation(e.target.value)
-          }
-        />
+          <FaPlus />
 
-        <input
-          type="number"
-          placeholder="Price"
-          value={price}
-          onChange={(e) =>
-            setPrice(e.target.value)
-          }
-        />
-
-        <input
-          type="text"
-          placeholder="Image URL"
-          value={imageUrl}
-          onChange={(e) =>
-            setImageUrl(e.target.value)
-          }
-        />
-
-        {editingId ? (
-
-          <button onClick={updateRoom}>
-            Update Room
-          </button>
-
-        ) : (
-
-          <button onClick={addRoom}>
+          <h2>
             Add Room
-          </button>
+          </h2>
 
-        )}
+          <p>
+            Create new hotel room
+          </p>
 
-      </div>
+        </div>
 
-      {/* ROOM LIST */}
-
-      <div style={styles.grid}>
+        {/* ROOM CARDS */}
 
         {filteredRooms.map((room) => (
 
           <div
             key={room.id}
-            style={styles.card}
+            className="room-card"
           >
 
             <img
-              src={room.image}
+              src={
+                room.image &&
+                room.image.startsWith("http")
+                  ? room.image
+                  : "https://via.placeholder.com/400x250?text=No+Image"
+              }
               alt={room.name}
-              style={styles.image}
+              className="room-image"
+              onError={(e) => {
+
+                e.target.src =
+                  "https://via.placeholder.com/400x250?text=Image+Error";
+              }}
             />
 
-            <div style={{ padding: "20px" }}>
+            <div className="room-content">
 
-              <h2>{room.name}</h2>
+              <h2>
+                {room.name}
+              </h2>
 
-              <p>{room.location}</p>
+              <p className="location">
 
-              <p>₱{room.price}</p>
+                <FaMapMarkerAlt />
 
-              <div style={styles.buttons}>
+                {room.location}
+
+              </p>
+
+              <h3>
+
+                ₱
+                {Number(
+                  room.price
+                ).toLocaleString()}
+
+              </h3>
+
+              <div className="room-actions">
 
                 <button
+                  className="edit-btn"
                   onClick={() =>
-                    editRoom(room)
+                    openEditModal(room)
                   }
                 >
+
+                  <FaEdit />
+
                   Edit
+
                 </button>
 
                 <button
+                  className="delete-btn"
                   onClick={() =>
                     deleteRoom(room.id)
                   }
                 >
+
+                  <FaTrash />
+
                   Delete
+
                 </button>
 
               </div>
@@ -300,57 +335,193 @@ function Rooms() {
             </div>
 
           </div>
-
         ))}
 
       </div>
 
+      {/* ADD MODAL */}
+
+      {showAddModal && (
+
+        <div className="modal-overlay">
+
+          <div className="modal">
+
+            <div className="modal-top">
+
+              <h2>
+                Add Room
+              </h2>
+
+              <button
+                className="close-btn"
+                onClick={() =>
+                  setShowAddModal(false)
+                }
+              >
+
+                <FaTimes />
+
+              </button>
+
+            </div>
+
+            <input
+              type="text"
+              placeholder="Room Name"
+              value={newRoom.name}
+              onChange={(e) =>
+                setNewRoom({
+                  ...newRoom,
+                  name: e.target.value,
+                })
+              }
+            />
+
+            <input
+              type="text"
+              placeholder="Location"
+              value={newRoom.location}
+              onChange={(e) =>
+                setNewRoom({
+                  ...newRoom,
+                  location:
+                    e.target.value,
+                })
+              }
+            />
+
+            <input
+              type="number"
+              placeholder="Price"
+              value={newRoom.price}
+              onChange={(e) =>
+                setNewRoom({
+                  ...newRoom,
+                  price:
+                    e.target.value,
+                })
+              }
+            />
+
+            <input
+              type="text"
+              placeholder="Image URL"
+              value={newRoom.image}
+              onChange={(e) =>
+                setNewRoom({
+                  ...newRoom,
+                  image:
+                    e.target.value,
+                })
+              }
+            />
+
+            <button
+              className="save-btn"
+              onClick={addRoom}
+            >
+
+              Add Room
+
+            </button>
+
+          </div>
+
+        </div>
+      )}
+
+      {/* EDIT MODAL */}
+
+      {showEditModal && (
+
+        <div className="modal-overlay">
+
+          <div className="modal">
+
+            <div className="modal-top">
+
+              <h2>
+                Edit Room
+              </h2>
+
+              <button
+                className="close-btn"
+                onClick={() =>
+                  setShowEditModal(false)
+                }
+              >
+
+                <FaTimes />
+
+              </button>
+
+            </div>
+
+            <input
+              type="text"
+              value={selectedRoom.name}
+              onChange={(e) =>
+                setSelectedRoom({
+                  ...selectedRoom,
+                  name:
+                    e.target.value,
+                })
+              }
+            />
+
+            <input
+              type="text"
+              value={selectedRoom.location}
+              onChange={(e) =>
+                setSelectedRoom({
+                  ...selectedRoom,
+                  location:
+                    e.target.value,
+                })
+              }
+            />
+
+            <input
+              type="number"
+              value={selectedRoom.price}
+              onChange={(e) =>
+                setSelectedRoom({
+                  ...selectedRoom,
+                  price:
+                    e.target.value,
+                })
+              }
+            />
+
+            <input
+              type="text"
+              value={selectedRoom.image}
+              onChange={(e) =>
+                setSelectedRoom({
+                  ...selectedRoom,
+                  image:
+                    e.target.value,
+                })
+              }
+            />
+
+            <button
+              className="save-btn"
+              onClick={updateRoom}
+            >
+
+              Save Changes
+
+            </button>
+
+          </div>
+
+        </div>
+      )}
+
     </div>
   );
 }
-
-const styles = {
-
-  searchContainer: {
-    display: "flex",
-    gap: "10px",
-    marginBottom: "20px",
-  },
-
-  form: {
-    display: "flex",
-    gap: "10px",
-    marginBottom: "30px",
-    flexWrap: "wrap",
-  },
-
-  grid: {
-    display: "grid",
-    gridTemplateColumns:
-      "repeat(auto-fill, minmax(300px, 1fr))",
-    gap: "20px",
-  },
-
-  card: {
-    background: "white",
-    borderRadius: "15px",
-    overflow: "hidden",
-    boxShadow:
-      "0 2px 10px rgba(0,0,0,0.1)",
-  },
-
-  image: {
-    width: "100%",
-    height: "200px",
-    objectFit: "cover",
-  },
-
-  buttons: {
-    display: "flex",
-    gap: "10px",
-    marginTop: "10px",
-  },
-
-};
 
 export default Rooms;

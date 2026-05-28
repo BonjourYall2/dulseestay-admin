@@ -1,0 +1,135 @@
+.users-page {
+  padding: 30px;
+  background: #f3f5f7;
+  min-height: 100vh;
+}
+
+.users-top {
+  margin-bottom: 30px;
+}
+
+.users-top h1 {
+  font-size: 38px;
+  color: #111827;
+}
+
+.users-top p {
+  color: gray;
+  margin-top: 5px;
+}
+
+/* SEARCH */
+
+.users-controls {
+  margin-bottom: 30px;
+}
+
+.search-box {
+  background: white;
+  border-radius: 14px;
+  padding: 15px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow:
+    0 4px 10px
+    rgba(0,0,0,0.04);
+}
+
+.search-box input {
+  border: none;
+  outline: none;
+  width: 100%;
+  font-size: 15px;
+  background: transparent;
+}
+
+/* GRID */
+
+.users-grid {
+  display: grid;
+  grid-template-columns:
+    repeat(auto-fill,
+    minmax(300px,1fr));
+  gap: 25px;
+}
+
+/* CARD */
+
+.user-card {
+  background: white;
+  border-radius: 24px;
+  padding: 30px;
+  box-shadow:
+    0 4px 15px
+    rgba(0,0,0,0.05);
+  transition: 0.3s;
+  text-align: center;
+}
+
+.user-card:hover {
+  transform: translateY(-5px);
+}
+
+/* PROFILE */
+
+.profile-wrapper {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+
+.profile-image {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  object-fit: cover;
+  border:
+    4px solid #2563eb;
+  box-shadow:
+    0 4px 12px
+    rgba(37,99,235,0.3);
+}
+
+.default-avatar {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: #dbeafe;
+  color: #2563eb;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 40px;
+}
+
+/* INFO */
+
+.user-info h2 {
+  margin-bottom: 20px;
+  color: #111827;
+}
+
+.info-box {
+  background: #f3f5f7;
+  border-radius: 14px;
+  padding: 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  color: #374151;
+  font-size: 14px;
+}
+
+/* ROLE */
+
+.role-box {
+  margin-top: 15px;
+  background: #dbeafe;
+  color: #2563eb;
+  padding: 10px;
+  border-radius: 12px;
+  font-weight: bold;
+  text-transform: capitalize;
+}

@@ -3,21 +3,56 @@ import { useEffect, useState } from "react";
 import {
   collection,
   getDocs,
-  updateDoc,
   doc,
+  updateDoc,
 } from "firebase/firestore";
 
+import {
+  FaSearch,
+  FaTimes,
+  FaCalendarAlt,
+  FaMoneyBillWave,
+  FaCheck,
+  FaBan,
+} from "react-icons/fa";
+
 import { db } from "../firebase/config";
+
+import "../styles/Bookings.css";
 
 function Bookings() {
 
   const [bookings, setBookings] =
     useState([]);
 
+  const [search, setSearch] =
+    useState("");
+
+  const [statusFilter,
+    setStatusFilter] =
+    useState("All");
+
+  const [showCancelModal,
+    setShowCancelModal] =
+    useState(false);
+
+  const [selectedBooking,
+    setSelectedBooking] =
+    useState(null);
+
+  const [cancelReason,
+    setCancelReason] =
+    useState("");
+
+  const [additionalComment,
+    setAdditionalComment] =
+    useState("");
+
   const bookingsCollection =
     collection(db, "bookings");
 
   // GET BOOKINGS
+
   const getBookings = async () => {
 
     const data =
@@ -32,158 +67,482 @@ function Bookings() {
   };
 
   useEffect(() => {
+
     getBookings();
+
   }, []);
 
-  // UPDATE STATUS
-  const updateStatus = async (
-    id,
-    status
-  ) => {
+  // ACCEPT BOOKING
+
+  const acceptBooking =
+    async (booking) => {
 
     const bookingDoc =
-      doc(db, "bookings", id);
+      doc(
+        db,
+        "bookings",
+        booking.id
+      );
 
     await updateDoc(bookingDoc, {
-      status,
+
+      status: "Confirmed",
     });
 
     getBookings();
   };
 
-  // STATUS COLORS
-  const getStatusColor = (status) => {
+  // OPEN CANCEL MODAL
 
-    switch (status) {
+  const openCancelModal =
+    (booking) => {
 
-      case "Approved":
-        return "#16A34A";
+    setSelectedBooking(booking);
 
-      case "Cancelled":
-        return "#DC2626";
-
-      default:
-        return "#F59E0B";
-    }
+    setShowCancelModal(true);
   };
+
+  // CANCEL BOOKING
+
+  const cancelBooking =
+    async () => {
+
+    const bookingDoc =
+      doc(
+        db,
+        "bookings",
+        selectedBooking.id
+      );
+
+    await updateDoc(bookingDoc, {
+
+      status: "Cancelled",
+
+      cancelReason,
+
+      additionalComment,
+    });
+
+    alert(
+      "Booking Cancelled"
+    );
+
+    setShowCancelModal(false);
+
+    setCancelReason("");
+
+    setAdditionalComment("");
+
+    getBookings();
+  };
+
+  // FILTER
+
+  const filteredBookings =
+    bookings.filter((booking) => {
+
+      const matchesSearch =
+
+        booking.roomName
+          ?.toLowerCase()
+          .includes(
+            search.toLowerCase()
+          ) ||
+
+        booking.userName
+          ?.toLowerCase()
+          .includes(
+            search.toLowerCase()
+          );
+
+      const matchesStatus =
+
+        statusFilter === "All" ||
+
+        booking.status ===
+          statusFilter;
+
+      return (
+        matchesSearch &&
+        matchesStatus
+      );
+    });
 
   return (
 
-    <div style={{ padding: "30px" }}>
+    <div className="bookings-page">
 
-      <h1>Booking Management</h1>
+      {/* TOP */}
 
-      <div style={styles.grid}>
+      <div className="bookings-top">
 
-        {bookings.map((booking) => (
+        <div>
+
+          <h1>
+            Booking Management
+          </h1>
+
+          <p>
+            Manage hotel reservations
+          </p>
+
+        </div>
+
+      </div>
+
+      {/* SEARCH */}
+
+      <div className="booking-controls">
+
+        <div className="search-box">
+
+          <FaSearch />
+
+          <input
+            type="text"
+            placeholder="Search booking..."
+            value={search}
+            onChange={(e) =>
+              setSearch(
+                e.target.value
+              )
+            }
+          />
+
+        </div>
+
+        <select
+          value={statusFilter}
+          onChange={(e) =>
+            setStatusFilter(
+              e.target.value
+            )
+          }
+        >
+
+          <option>
+            All
+          </option>
+
+          <option>
+            Pending
+          </option>
+
+          <option>
+            Confirmed
+          </option>
+
+          <option>
+            Cancelled
+          </option>
+
+        </select>
+
+      </div>
+
+      {/* CARDS */}
+
+      <div className="booking-grid">
+
+        {filteredBookings.map(
+          (booking) => (
 
           <div
             key={booking.id}
-            style={styles.card}
+            className="booking-card"
           >
 
-            <h2>
-              {booking.roomName}
-            </h2>
+            <img
+              src={booking.image}
+              alt=""
+            />
 
-            <p>
-              Guest:
-              {" "}
-              {booking.userName}
-            </p>
+            <div className="booking-content">
 
-            <p>
-              Check In:
-              {" "}
-              {booking.checkIn}
-            </p>
+              <div className="booking-top-row">
 
-            <p>
-              Check Out:
-              {" "}
-              {booking.checkOut}
-            </p>
+                <h2>
+                  {booking.roomName}
+                </h2>
 
-            <p>
+                <span
+                  className={`status ${booking.status}`}
+                >
 
-              Status:
-              {" "}
+                  {booking.status}
 
-              <span
-                style={{
-                  color:
-                    getStatusColor(
-                      booking.status
-                    ),
-                  fontWeight: "bold",
-                }}
-              >
+                </span>
 
-                {booking.status}
+              </div>
 
-              </span>
+              <p className="guest-name">
 
-            </p>
+                Guest:
+                {" "}
+                {booking.userName}
 
-            <div style={styles.buttons}>
+              </p>
 
-              <button
-                onClick={() =>
-                  updateStatus(
-                    booking.id,
-                    "Approved"
-                  )
-                }
-              >
-                Approve
-              </button>
+              <div className="booking-info">
 
-              <button
-                onClick={() =>
-                  updateStatus(
-                    booking.id,
-                    "Cancelled"
-                  )
-                }
-              >
-                Cancel
-              </button>
+                <div>
+
+                  <FaCalendarAlt />
+
+                  <span>
+                    {booking.checkIn}
+                  </span>
+
+                </div>
+
+                <div>
+
+                  <FaMoneyBillWave />
+
+                  <span>
+                    ₱
+                    {Number(
+                      booking.price
+                    ).toLocaleString()}
+                  </span>
+
+                </div>
+
+              </div>
+
+              {/* CANCEL INFO */}
+
+              {booking.status ===
+                "Cancelled" && (
+
+                <div className="cancel-box">
+
+                  <h4>
+                    Cancel Reason
+                  </h4>
+
+                  <p>
+                    {
+                      booking.cancelReason
+                    }
+                  </p>
+
+                  {booking.additionalComment && (
+
+                    <small>
+
+                      {
+                        booking.additionalComment
+                      }
+
+                    </small>
+                  )}
+
+                </div>
+              )}
+
+              {/* BUTTONS */}
+
+              {booking.status === "Pending" ? (
+
+                <div className="booking-actions">
+
+                  <button
+                    className="accept-btn"
+                    onClick={() => {
+
+                      const confirmAccept =
+                        window.confirm(
+                          "Are you sure you want to ACCEPT this booking?"
+                        );
+
+                      if (
+                        confirmAccept
+                      ) {
+
+                        acceptBooking(
+                          booking
+                        );
+                      }
+                    }}
+                  >
+
+                    <FaCheck />
+
+                    Accept
+
+                  </button>
+
+                  <button
+                    className="cancel-btn"
+                    onClick={() => {
+
+                      const confirmCancel =
+                        window.confirm(
+                          "Are you sure you want to CANCEL this booking?"
+                        );
+
+                      if (
+                        confirmCancel
+                      ) {
+
+                        openCancelModal(
+                          booking
+                        );
+                      }
+                    }}
+                  >
+
+                    <FaBan />
+
+                    Cancel
+
+                  </button>
+
+                </div>
+
+              ) : (
+
+                <div className="final-status-box">
+
+                  {booking.status ===
+                    "Confirmed" ? (
+
+                    <div className="approved-box">
+
+                      <FaCheck />
+
+                      Booking Approved
+
+                    </div>
+
+                  ) : (
+
+                    <div className="cancelled-box">
+
+                      <FaBan />
+
+                      Booking Cancelled
+
+                    </div>
+
+                  )}
+
+                </div>
+
+              )}
 
             </div>
 
           </div>
-
         ))}
 
       </div>
 
+      {/* CANCEL MODAL */}
+
+      {showCancelModal && (
+
+        <div className="modal-overlay">
+
+          <div className="modal">
+
+            <div className="modal-top">
+
+              <h2>
+                Cancel Booking
+              </h2>
+
+              <button
+                className="close-btn"
+                onClick={() =>
+                  setShowCancelModal(false)
+                }
+              >
+
+                <FaTimes />
+
+              </button>
+
+            </div>
+
+            {/* REASON */}
+
+            <label>
+              Reason
+            </label>
+
+            <select
+              value={cancelReason}
+              onChange={(e) =>
+                setCancelReason(
+                  e.target.value
+                )
+              }
+            >
+
+              <option value="">
+                Select Reason
+              </option>
+
+              <option>
+                Room unavailable
+              </option>
+
+              <option>
+                Payment issue
+              </option>
+
+              <option>
+                Double booking
+              </option>
+
+              <option>
+                Invalid reservation
+              </option>
+
+              <option>
+                Maintenance issue
+              </option>
+
+            </select>
+
+            {/* COMMENT */}
+
+            <label>
+              Additional Comments
+            </label>
+
+            <textarea
+              placeholder="Type comments here..."
+              value={
+                additionalComment
+              }
+              onChange={(e) =>
+                setAdditionalComment(
+                  e.target.value
+                )
+              }
+            />
+
+            <button
+              className="save-btn"
+              onClick={
+                cancelBooking
+              }
+            >
+
+              Confirm Cancellation
+
+            </button>
+
+          </div>
+
+        </div>
+      )}
+
     </div>
   );
 }
-
-const styles = {
-
-  grid: {
-    display: "grid",
-    gridTemplateColumns:
-      "repeat(auto-fill, minmax(300px, 1fr))",
-    gap: "20px",
-  },
-
-  card: {
-    background: "white",
-    padding: "20px",
-    borderRadius: "15px",
-    boxShadow:
-      "0 2px 10px rgba(0,0,0,0.1)",
-  },
-
-  buttons: {
-    display: "flex",
-    gap: "10px",
-    marginTop: "15px",
-  },
-
-};
 
 export default Bookings;

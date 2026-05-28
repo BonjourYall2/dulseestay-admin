@@ -2,30 +2,33 @@ import { useEffect, useState } from "react";
 
 import {
   collection,
-  addDoc,
   getDocs,
-  deleteDoc,
-  updateDoc,
-  doc,
 } from "firebase/firestore";
+
+import {
+  FaSearch,
+  FaEnvelope,
+  FaUser,
+  FaPhone,
+} from "react-icons/fa";
 
 import { db } from "../firebase/config";
 
+import "../styles/Users.css";
+
 function Users() {
 
-  const [users, setUsers] = useState([]);
+  const [users, setUsers] =
+    useState([]);
 
-  const [name, setName] = useState("");
-
-  const [email, setEmail] = useState("");
-
-  const [editingId, setEditingId] =
-    useState(null);
+  const [search, setSearch] =
+    useState("");
 
   const usersCollection =
     collection(db, "users");
 
   // GET USERS
+
   const getUsers = async () => {
 
     const data =
@@ -40,155 +43,151 @@ function Users() {
   };
 
   useEffect(() => {
+
     getUsers();
+
   }, []);
 
-  // ADD USER
-  const addUser = async () => {
+  // FILTER USERS
 
-    if (!name || !email) {
-      alert("Fill all fields");
-      return;
-    }
+  const filteredUsers =
+    users.filter((user) =>
 
-    await addDoc(usersCollection, {
-      name,
-      email,
-    });
+      user.name
+        ?.toLowerCase()
+        .includes(
+          search.toLowerCase()
+        ) ||
 
-    alert("User Added!");
-
-    setName("");
-    setEmail("");
-
-    getUsers();
-  };
-
-  // DELETE USER
-  const deleteUser = async (id) => {
-
-    const userDoc =
-      doc(db, "users", id);
-
-    await deleteDoc(userDoc);
-
-    alert("User Deleted!");
-
-    getUsers();
-  };
-
-  // EDIT USER
-  const editUser = (user) => {
-
-    setEditingId(user.id);
-
-    setName(user.name);
-
-    setEmail(user.email);
-  };
-
-  // UPDATE USER
-  const updateUser = async () => {
-
-    const userDoc =
-      doc(db, "users", editingId);
-
-    await updateDoc(userDoc, {
-      name,
-      email,
-    });
-
-    alert("User Updated!");
-
-    setEditingId(null);
-
-    setName("");
-    setEmail("");
-
-    getUsers();
-  };
+      user.email
+        ?.toLowerCase()
+        .includes(
+          search.toLowerCase()
+        )
+    );
 
   return (
 
-    <div style={{ padding: "30px" }}>
+    <div className="users-page">
 
-      <h1>User Management</h1>
+      {/* TOP */}
 
-      {/* FORM */}
+      <div className="users-top">
 
-      <div style={styles.form}>
+        <div>
 
-        <input
-          type="text"
-          placeholder="Name"
-          value={name}
-          onChange={(e) =>
-            setName(e.target.value)
-          }
-        />
+          <h1>
+            User Management
+          </h1>
 
-        <input
-          type="email"
-          placeholder="Email"
-          value={email}
-          onChange={(e) =>
-            setEmail(e.target.value)
-          }
-        />
+          <p>
+            View registered users
+          </p>
 
-        {editingId ? (
+        </div>
 
-          <button onClick={updateUser}>
-            Update User
-          </button>
+      </div>
 
-        ) : (
+      {/* SEARCH */}
 
-          <button onClick={addUser}>
-            Add User
-          </button>
+      <div className="users-controls">
 
-        )}
+        <div className="search-box">
+
+          <FaSearch />
+
+          <input
+            type="text"
+            placeholder="Search users..."
+            value={search}
+            onChange={(e) =>
+              setSearch(
+                e.target.value
+              )
+            }
+          />
+
+        </div>
 
       </div>
 
       {/* USERS */}
 
-      <div style={styles.grid}>
+      <div className="users-grid">
 
-        {users.map((user) => (
+        {filteredUsers.map((user) => (
 
           <div
             key={user.id}
-            style={styles.card}
+            className="user-card"
           >
 
-            <h2>{user.name}</h2>
+            {/* PROFILE PHOTO */}
 
-            <p>{user.email}</p>
+            <div className="profile-wrapper">
 
-            <div style={styles.buttons}>
+              {user.profileImage &&
+              user.profileImage.startsWith("http") ? (
 
-              <button
-                onClick={() =>
-                  editUser(user)
-                }
-              >
-                Edit
-              </button>
+                <img
+                  src={user.profileImage}
+                  alt={user.name}
+                  className="profile-image"
+                />
 
-              <button
-                onClick={() =>
-                  deleteUser(user.id)
-                }
-              >
-                Delete
-              </button>
+              ) : (
+
+                <div className="default-avatar">
+
+                  <FaUser />
+
+                </div>
+
+              )}
+
+            </div>
+
+            {/* INFO */}
+
+            <div className="user-info">
+
+              <h2>
+                {user.name || "No Name"}
+              </h2>
+
+              <div className="info-box">
+
+                <FaEnvelope />
+
+                <span>
+                  {user.email}
+                </span>
+
+              </div>
+
+              {user.phone && (
+
+                <div className="info-box">
+
+                  <FaPhone />
+
+                  <span>
+                    {user.phone}
+                  </span>
+
+                </div>
+
+              )}
+
+              <div className="role-box">
+
+                {user.role || "user"}
+
+              </div>
 
             </div>
 
           </div>
-
         ))}
 
       </div>
@@ -196,36 +195,5 @@ function Users() {
     </div>
   );
 }
-
-const styles = {
-
-  form: {
-    display: "flex",
-    gap: "10px",
-    marginBottom: "20px",
-  },
-
-  grid: {
-    display: "grid",
-    gridTemplateColumns:
-      "repeat(auto-fill, minmax(250px, 1fr))",
-    gap: "20px",
-  },
-
-  card: {
-    background: "white",
-    padding: "20px",
-    borderRadius: "15px",
-    boxShadow:
-      "0 2px 10px rgba(0,0,0,0.1)",
-  },
-
-  buttons: {
-    display: "flex",
-    gap: "10px",
-    marginTop: "10px",
-  },
-
-};
 
 export default Users;
